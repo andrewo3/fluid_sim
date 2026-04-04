@@ -14,5 +14,5 @@ class Connection {
         ~Connection() {
             close(sock);
         }
-        void sendFrame(uint8_t* data, int data_size);
+        void sendFrame(uint8_t* data, int w, int h);
 };

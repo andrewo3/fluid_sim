@@ -15,7 +15,8 @@ void Connection::connect_() {
     }   
 }
 
-void Connection::sendFrame(uint8_t* data, int data_size) {
+void Connection::sendFrame(uint8_t* data, int w, int h) {
+    int data_size = w * h * 3;
     int maxCompressedSize = LZ4_COMPRESSBOUND(data_size);
     std::vector<char> compressed(maxCompressedSize);
 
@@ -36,6 +37,12 @@ void Connection::sendFrame(uint8_t* data, int data_size) {
     uint32_t sizeNet = htonl(compressedSize); // network byte order
     if(send(sock, &sizeNet, sizeof(sizeNet), 0) != sizeof(sizeNet)) {
         perror("send size"); return;
+    }
+
+    //send dims
+    uint32_t dims[2] = {htonl(w), htonl(h)};
+    if(send(sock, &dims, sizeof(dims), 0) != sizeof(dims)) {
+        perror("send dims"); return;
     }
 
     //send compressed frame

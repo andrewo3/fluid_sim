@@ -17,7 +17,7 @@ int main(int argc, char** argv) {
     sockaddr_in serverAddr;
     serverAddr.sin_family = AF_INET;
     serverAddr.sin_port = htons(65432);           // Receiver port
-    inet_pton(AF_INET, "192.168.193.25", &serverAddr.sin_addr); // Receiver IP
+    inet_pton(AF_INET, "192.168.193.215", &serverAddr.sin_addr); // Receiver IP
 
     printf("Connecting to server...\n");
     if(connect(sock, (struct sockaddr*)&serverAddr, sizeof(serverAddr)) < 0) {
@@ -25,27 +25,25 @@ int main(int argc, char** argv) {
     }
     printf("Connected!\n");
 
-    char test[WIDTH*HEIGHT*4];
-    for (int i = 0; i < WIDTH*HEIGHT*4; i++) {
-        if (i % 4 == 3) {
-            test[i] = 255;
-        } else if (i%4 == 0) {
+    char test[WIDTH*HEIGHT*3];
+    for (int i = 0; i < WIDTH*HEIGHT*3; i++) {
+        if (i%3 == 0) {
             test[i] = 255; //R
-        } else if (i%4 == 1) {
+        } else if (i%3 == 1) {
             test[i] = 0;   //G
         } else {
-            test[i] = 255;   //B
+            test[i] = 0;   //B
         }
     }
 
-    int maxCompressedSize = LZ4_COMPRESSBOUND(WIDTH*HEIGHT*4);
+    int maxCompressedSize = LZ4_COMPRESSBOUND(WIDTH*HEIGHT*3);
     std::vector<char> compressed(maxCompressedSize);
 
     printf("Compressing frame...\n");
     int compressedSize = LZ4_compress_default(
         (const char*)test,
         compressed.data(),
-        WIDTH*HEIGHT*4,
+        WIDTH*HEIGHT*3,
         maxCompressedSize
     );
 

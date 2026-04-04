@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <iostream>
 #include <unistd.h>
+#define GLEW_EGL
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <GL/glew.h>
@@ -180,7 +181,7 @@ int main(int argc, char** argv) {
         //The quit flag
         bool quit = false;
         fSim = new Fluid(G_WIDTH,G_HEIGHT,0.00001,0.00001);
-        Connection conn = Connection("192.168.193.25",65432);
+        Connection conn = Connection("192.168.193.215",65432);
         conn.connect_();
         
         Mouse mouse(G_WIDTH,G_HEIGHT);
@@ -197,7 +198,7 @@ int main(int argc, char** argv) {
             currentTime = GetTicks();
             dt = 1.0/FPS;
             float observed_dt = (currentTime - lastTime) / 1000.0f;
-            //printf("FPS: %.2f\n", 1.0f / observed_dt);
+            printf("FPS: %.2f\n", 1.0f / observed_dt);
             lastTime = currentTime;
             
 
@@ -224,7 +225,7 @@ int main(int argc, char** argv) {
             void* ptr = glMapBuffer(GL_PIXEL_PACK_BUFFER, GL_READ_ONLY);
             //printf("pointer value: %p\n",ptr);
             if (ptr) {
-                conn.sendFrame((uint8_t*)ptr, G_WIDTH * G_HEIGHT * 3);
+                conn.sendFrame((uint8_t*)ptr, G_WIDTH, G_HEIGHT);
                 glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
             }
 
